@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CoMet separates the uncertainty of a question from the uncertainty that remains after seeing the image.">
+  <title>CoMet: Context and Multiplicity Decomposition for Multimodal Uncertainty Estimation</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W5ZBRJBW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+</head>
+<body id="top">
+<main>
+<section class="wrap hero">
+  <div>
+    <p class="venue">NeurIPS 2026</p>
+    <p class="subtitle"><b>CoMet:</b> Context and Multiplicity Decomposition for Multimodal Uncertainty Estimation</p>
+    <p class="authors"><a href="https://sanghyukchun.github.io/home/">Sanghyuk Chun</a>, <a href="https://yang-william.github.io/">William Yang</a>, <a href="https://theamaya.github.io/">Amaya Dharmasiri</a>, <a href="https://www.cs.princeton.edu/~olgarus/">Olga Russakovsky</a></p>
+    <p class="affiliation">Princeton University</p>
+    <p class="hero-message">CoMet decomposes uncertainty into two parts: <strong>how broad the question’s answer candidate space is</strong>, and <strong>how much ambiguity in that space remains after seeing the input image</strong>.</p>
+    <div class="links"><a class="primary" href="https://arxiv.org/abs/2606.32012">Read paper ↗</a><a href="https://github.com/princetonvisualai/comet_uncertainty">💻 Code ↗</a><a href="https://huggingface.co/SanghyukChun/CoMet">🤗 Models ↗</a></div>
+  </div>
+</section>
+<section class="wrap highlights" aria-label="CoMet highlights">
+  <article><p class="highlight-value">+8.5</p><h2>Open-ended VQA</h2><p>Percentage-point gain in AUROC over the best comparison on VQA v2, VizWiz, and OK-VQA.</p></article>
+  <article><p class="highlight-value">+6.6</p><h2>Reliability detection</h2><p>Percentage-point gain in AUROC over the best comparison on unanswerability and hallucination detection.</p></article>
+  <article><p class="highlight-value">+5.0</p><h2>Multiple-choice VQA</h2><p>Percentage-point gain in AUROC over the best comparison on MMMU, MMMU Pro, and MMStar.</p></article>
+  <article><p class="highlight-value">0</p><h2>Extra generations</h2><p>CoMet estimates uncertainty from frozen MLLM features without generating additional answers at inference.</p></article>
+  <p class="highlights-note">AUROC gains are absolute percentage-point differences on Qwen3-VL-8B-Instruct. <a href="#results">See benchmark results</a>.</p>
+</section>
+<section class="wrap poster-columns" id="method">
+  <section class="poster-column" aria-labelledby="uncertainty-title">
+    <p class="section-kicker">Motivation</p>
+    <h2 id="uncertainty-title">Where does the uncertainty come from?</h2>
+    <p class="section-summary">Uncertainty depends on both the range of answers a question allows and how clearly the image supports an answer.</p>
+    <div class="cat-example">
+      <picture>
+        <source media="(max-width: 760px)" srcset="assets/poster-cat.jpg">
+        <img class="cat-image" src="assets/scene.png" alt="A tabby cat sitting next to bottles with hard-to-read labels.">
+      </picture>
+      <div class="cat-questions">
+    <article class="poster-question low">
+      <h3><span aria-hidden="true">?</span> Is that a calico cat? <small>(Lower uncertainty)</small></h3>
+      <div class="candidate-row"><strong>2 candidate answers</strong><span>Yes</span><span>No</span><b>→ <em>Lower <i>u</i><sub>t</sub></em> −1.15</b></div>
+      <div class="question-evidence"><strong>After seeing<br>the image</strong><div class="mini-chart"><b>Matching probability</b><div><span>Yes</span><i style="--bar: 8%"></i></div><div><span>No</span><i style="--bar: 92%"></i></div><small>0 <span>1</span></small></div><strong>One answer<br>dominates</strong><b>→ <em>Lower <i>u</i><sub>x|t</sub></em> −0.74</b></div>
+    </article>
+    <article class="poster-question high">
+      <h3><span aria-hidden="true">?</span> What letter is on the bottle? <small>(Higher uncertainty)</small></h3>
+      <div class="candidate-row"><strong>26 candidate answers</strong><span>A</span><span>B</span><span>C</span><span>…</span><span>Z</span><b>→ <em>Higher <i>u</i><sub>t</sub></em> +1.85</b></div>
+      <div class="question-evidence"><strong>After seeing<br>the image</strong><div class="mini-chart"><b>Matching probability</b><div><span>A</span><i style="--bar: 55%"></i></div><div><span>B</span><i style="--bar: 52%"></i></div><div><span>C</span><i style="--bar: 35%"></i></div><div><span>…</span></div><div><span>Z</span><i style="--bar: 60%"></i></div><small>0 <span>1</span></small></div><strong>Many plausible<br>answers</strong><b>→ <em>Higher <i>u</i><sub>x|t</sub></em> +4.26</b></div>
+    </article>
+      </div>
+    </div>
+    <aside class="contribution"><h3>Contribution.</h3><p>MLLM outputs are open-ended. Previous works handle this problem by generating multiple answers or assessing the generated answer. We aim to achieve <strong>explainable uncertainty without multiple answer generation.</strong></p></aside>
+  </section>
+  <section class="poster-column" aria-labelledby="decomposition-title">
+    <p class="section-kicker">The method overview</p>
+    <h2 id="decomposition-title">CoMet multimodal uncertainty decomposition</h2>
+    <p class="section-summary">CoMet separates uncertainty about the question’s answer space from the ambiguity that remains after observing the image. The key idea is to introduce answer candidates <i>p</i>(<i>y</i> | <i>t</i>), which only depends on the text question without relying on the image.</p>
+    <div class="decomposition">
+      <div class="context-column"><h3 class="poster-label navy">Context <i>t</i></h3><p class="question-box">What sport is being played?</p><ul class="answer-list"><li>Baseball</li><li>Softball</li><li>Cricket</li><li>Tennis</li><li>Football</li><li>…</li></ul><p><i>K</i><sub>t</sub> answer candidates for context <i>t</i> represented by <i>p</i>(<i>y</i> | <i>t</i>)</p></div>
+      <div class="input-column"><div class="diagram-labels"><h3 class="poster-label orange">Input <i>x</i></h3><h3 class="poster-label orange">Matching probability</h3></div>
+        <div class="sport-example"><img src="assets/batter.jpg" alt="Close view of a batter."><div class="probability-chart" aria-label="Matching probabilities: baseball 0.72, softball 0.61, cricket 0.55, tennis 0.08, football 0.02"><span>Baseball</span><i style="--bar:72%"></i><small>0.72</small><span>Softball</span><i style="--bar:61%"></i><small>0.61</small><span>Cricket</span><i style="--bar:55%"></i><small>0.55</small><span>Tennis</span><i style="--bar:8%"></i><small>0.08</small><span>Football</span><i style="--bar:2%"></i><small>0.02</small></div><p>Multiple plausible answers for (<i>x</i>, <i>t</i>)</p></div>
+        <div class="sport-example clear"><img src="assets/batter-and-catcher.jpg" alt="Wider view of the batter with a catcher and umpire."><div class="probability-chart" aria-label="Matching probabilities: baseball 0.92, softball 0.13, cricket 0.09, tennis 0.08, football 0.02"><span>Baseball</span><i style="--bar:92%"></i><small>0.92</small><span>Softball</span><i style="--bar:13%"></i><small>0.13</small><span>Cricket</span><i style="--bar:9%"></i><small>0.09</small><span>Tennis</span><i style="--bar:8%"></i><small>0.08</small><span>Football</span><i style="--bar:2%"></i><small>0.02</small></div><p>One clear answer for (<i>x</i>, <i>t</i>)</p></div>
+      </div>
+    </div>
+    <div class="formula-pair"><div><p class="formula navy"><i>u</i><sub>t</sub> = log <i>K</i><sub>t</sub></p><p>How broad the question’s answer candidate space is</p></div><div><p class="formula orange"><i>u</i><sub>x|t</sub> = −log (1 + Var(<i>s</i><sub>y</sub>) / E[<i>s</i><sub>y</sub>]<sup>2</sup>)</p><p>How much ambiguity in the candidate space remains after seeing the image</p></div></div>
+    <div class="decomposition-total"><strong>CoMet decomposition:</strong> <i>u</i>(<i>x</i>, <i>t</i>) = <i>u</i><sub>t</sub>(<i>t</i>) + <i>u</i><sub>x|t</sub>(<i>x</i>)<br><span>Context-specific uncertainty</span> + <span>Multiplicity-specific uncertainty</span></div>
+    <div class="estimation"><article><h3><i>p</i>(<i>y</i> | <i>t</i>) Estimation</h3><p>Cluster questions in question–image–answer datasets to collect candidate answers.</p></article><article><h3><i>p</i>(<i>m</i> = 1 | <i>x</i>, <i>t</i>, <i>y</i>) Estimation</h3><p>Ask whether <i>y</i> is a plausible answer for <i>x</i> and <i>t</i>, then calculate P(Yes) / (P(Yes) + P(No)).</p></article></div>
+  </section>
+</section>
+
+<section class="band"><div class="wrap section"><figure class="method qualitative-scroll"><img loading="lazy" src="assets/method.png" alt="Training pipeline showing question clustering, verification of candidate answers, and training of the uncertainty head."><figcaption>CoMet groups similar questions to build candidate answer sets, scores the candidates with a verifier, and uses those scores to train a lightweight head. At inference, the head estimates both components from frozen MLLM features without sampling answers.</figcaption></figure></div></section>
+
+<section class="wrap section" id="results">
+<p class="section-kicker">Experiments</p>
+<h2>Benchmark results</h2>
+<p>Average uncertainty estimation results across each benchmark group. AUC and AP: higher is better; FPR@95: lower is better. CoMet is the only method that can estimate uncertainty without additional generation.</p>
+<div class="results-chart" id="results-chart" hidden>
+  <div class="results-controls">
+    <label>Benchmark group <select id="results-group"><option value="0">Open-ended VQA</option><option value="1">Unanswerability / hallucination</option><option value="2">Multiple-choice VQA</option></select></label>
+    <label>Metric <select id="results-metric"><option value="0">AUROC ↑</option><option value="1">Average precision ↑</option><option value="2">FPR@95 ↓</option></select></label>
+  </div>
+  <p class="results-note" id="results-note"></p>
+  <div class="results-bars" id="results-bars" aria-live="polite"></div>
+  <p class="results-footnote">Bars use a 0–1 scale. The best comparison method is selected separately for each backbone and metric. Differences are absolute; positive values favor CoMet.</p>
+</div>
+<details class="results-details"><summary>Show full results table</summary>
+<div class="table-scroll"><table class="main-results"><thead>
+<tr><th rowspan="2" scope="col">Method</th><th colspan="3" scope="colgroup">Qwen3-VL-2B-Instruct</th><th colspan="3" scope="colgroup">Qwen3-VL-4B-Instruct</th><th colspan="3" scope="colgroup">Qwen3-VL-8B-Instruct</th><th colspan="3" scope="colgroup">InternVL3.5-1B</th></tr>
+<tr><th scope="col">AUC ↑</th><th scope="col">AP ↑</th><th scope="col">FPR ↓</th><th scope="col">AUC ↑</th><th scope="col">AP ↑</th><th scope="col">FPR ↓</th><th scope="col">AUC ↑</th><th scope="col">AP ↑</th><th scope="col">FPR ↓</th><th scope="col">AUC ↑</th><th scope="col">AP ↑</th><th scope="col">FPR ↓</th></tr>
+</thead><tbody>
+<tr class="benchmark-group"><th colspan="13" scope="colgroup">Open-ended multimodal understanding benchmarks (Average of VQA v2, VizWiz, and OK-VQA)</th></tr>
+<tr><th scope="row">Consist. (Ent)</th><td>.624</td><td>.593</td><td>.918</td><td>.661</td><td>.464</td><td>.899</td><td>.657</td><td>.548</td><td>.904</td><td>.495</td><td>.411</td><td>.959</td></tr>
+<tr><th scope="row">Consist. (Max)</th><td>.623</td><td>.593</td><td>.914</td><td>.660</td><td>.464</td><td>.899</td><td>.655</td><td>.547</td><td>.904</td><td>.495</td><td>.411</td><td>.959</td></tr>
+<tr><th scope="row">NLL</th><td>.569</td><td>.545</td><td>.963</td><td>.491</td><td>.357</td><td>.974</td><td>.475</td><td>.417</td><td>.970</td><td>.576</td><td>.433</td><td>.949</td></tr>
+<tr><th scope="row">Verbalized Conf</th><td>.591</td><td>.592</td><td>.842</td><td>.562</td><td>.378</td><td>.896</td><td>.642</td><td>.598</td><td>.787</td><td>.639</td><td>.546</td><td>.840</td></tr>
+<tr><th scope="row">P(Correct)</th><td>.685</td><td>.648</td><td>.863</td><td>.712</td><td>.536</td><td>.837</td><td>.714</td><td>.652</td><td>.766</td><td>.667</td><td>.532</td><td>.897</td></tr>
+<tr><th scope="row">VL Uncertainty</th><td>.650</td><td>.646</td><td>.852</td><td>.654</td><td>.605</td><td>.829</td><td>.654</td><td>.665</td><td>.829</td><td>.637</td><td>.535</td><td>.869</td></tr>
+<tr class="ours-row"><th scope="row">CoMet (Ours)</th><td><strong>.785</strong></td><td><strong>.784</strong></td><td><strong>.707</strong></td><td><strong>.784</strong></td><td><strong>.631</strong></td><td><strong>.717</strong></td><td><strong>.799</strong></td><td><strong>.728</strong></td><td><strong>.701</strong></td><td><strong>.734</strong></td><td><strong>.647</strong></td><td><strong>.771</strong></td></tr>
+<tr class="benchmark-group"><th colspan="13" scope="colgroup">Unanswerability/hallucination detection benchmarks (Average of VizWiz unanswerable detection and HallusionBench)</th></tr>
+<tr><th scope="row">Consist. (Ent)</th><td>.586</td><td>.519</td><td>.886</td><td>.599</td><td>.438</td><td>.877</td><td>.614</td><td>.442</td><td>.886</td><td>.493</td><td>.441</td><td>.926</td></tr>
+<tr><th scope="row">Consist. (Max)</th><td>.584</td><td>.519</td><td>.892</td><td>.598</td><td>.434</td><td>.904</td><td>.610</td><td>.441</td><td>.886</td><td>.493</td><td>.441</td><td>.926</td></tr>
+<tr><th scope="row">NLL</th><td>.506</td><td>.465</td><td>.961</td><td>.547</td><td>.377</td><td>.943</td><td>.499</td><td>.353</td><td>.962</td><td>.514</td><td>.432</td><td>.950</td></tr>
+<tr><th scope="row">Verbalized Conf</th><td>.599</td><td>.567</td><td>.953</td><td>.548</td><td>.397</td><td>.930</td><td>.612</td><td>.503</td><td>.911</td><td>.615</td><td>.560</td><td>.954</td></tr>
+<tr><th scope="row">P(Correct)</th><td>.672</td><td>.619</td><td>.817</td><td>.648</td><td>.474</td><td>.800</td><td>.635</td><td>.467</td><td>.844</td><td>.649</td><td>.553</td><td>.812</td></tr>
+<tr><th scope="row">VL Uncertainty</th><td>.534</td><td>.584</td><td>.955</td><td>.522</td><td>.380</td><td>.979</td><td>.522</td><td>.376</td><td>.975</td><td>.561</td><td>.526</td><td>.884</td></tr>
+<tr class="ours-row"><th scope="row">CoMet (Ours)</th><td><strong>.751</strong></td><td><strong>.693</strong></td><td><strong>.710</strong></td><td><strong>.705</strong></td><td><strong>.540</strong></td><td><strong>.761</strong></td><td><strong>.701</strong></td><td><strong>.572</strong></td><td><strong>.765</strong></td><td><strong>.732</strong></td><td><strong>.649</strong></td><td><strong>.767</strong></td></tr>
+<tr class="benchmark-group"><th colspan="13" scope="colgroup">Multiple choice question (MCQ) visual question answering (VQA) benchmarks (Average of MMMU, MMMU Pro, and MMStar)</th></tr>
+<tr><th scope="row">Candidate (Ent)</th><td>.719</td><td>.801</td><td>.799</td><td>.680</td><td>.676</td><td>.861</td><td>.675</td><td>.646</td><td>.846</td><td>.583</td><td>.657</td><td>.921</td></tr>
+<tr><th scope="row">Candidate (Max)</th><td>.708</td><td>.793</td><td>.812</td><td>.673</td><td>.664</td><td>.880</td><td>.669</td><td>.635</td><td>.867</td><td>.575</td><td>.651</td><td>.928</td></tr>
+<tr><th scope="row">Consist. (Ent)</th><td>.775</td><td>.899</td><td>.562</td><td>.709</td><td>.813</td><td><strong>.638</strong></td><td>.714</td><td>.791</td><td>.658</td><td><strong>.680</strong></td><td><strong>.804</strong></td><td><strong>.767</strong></td></tr>
+<tr><th scope="row">Consist. (Max)</th><td>.766</td><td>.893</td><td>.586</td><td>.706</td><td>.807</td><td>.678</td><td>.709</td><td>.781</td><td>.688</td><td>.674</td><td>.798</td><td>.781</td></tr>
+<tr><th scope="row">NLL</th><td>.191</td><td>.556</td><td>.996</td><td>.247</td><td>.446</td><td>.996</td><td>.301</td><td>.452</td><td>.980</td><td>.357</td><td>.558</td><td>.994</td></tr>
+<tr><th scope="row">Verbalized Conf</th><td>.617</td><td>.773</td><td>.933</td><td>.540</td><td>.676</td><td>.911</td><td>.560</td><td>.640</td><td>.899</td><td>.531</td><td>.695</td><td>.892</td></tr>
+<tr><th scope="row">P(Correct)</th><td>.511</td><td>.688</td><td>.970</td><td>.729</td><td>.776</td><td>.763</td><td>.733</td><td>.771</td><td>.724</td><td>.589</td><td>.716</td><td>.911</td></tr>
+<tr><th scope="row">VL Uncertainty</th><td>.802</td><td>.909</td><td>.482</td><td>.721</td><td>.812</td><td>.660</td><td>.722</td><td>.789</td><td>.687</td><td>.587</td><td>.715</td><td>.902</td></tr>
+<tr class="ours-row"><th scope="row">CoMet (Ours)</th><td><strong>.842</strong></td><td><strong>.929</strong></td><td><strong>.438</strong></td><td><strong>.782</strong></td><td><strong>.843</strong></td><td><u>.655</u></td><td><strong>.783</strong></td><td><strong>.825</strong></td><td><strong>.654</strong></td><td><u>.660</u></td><td><u>.772</u></td><td><u>.851</u></td></tr>
+</tbody></table></div>
+</details>
+</section>
+<section class="wrap section qualitative" id="examples">
+  <p class="section-kicker">Qualitative results</p>
+  <h2>How uncertainty changes across examples</h2>
+  <p>Examples from the paper show how the question and image contribute differently to CoMet’s uncertainty estimates.</p>
+  <figure>
+    <h3>Same question, different images</h3>
+    <p>For “Was this photo taken recently?”, context uncertainty stays fixed while image-specific uncertainty changes across images.</p>
+    <div class="qualitative-scroll" tabindex="0" role="region" aria-label="Same question examples; scroll horizontally to see all images"><img src="assets/examples-same-question.png" loading="lazy" alt="Four images for the same question, showing lower uncertainty and correct predictions for two historic scenes, and higher uncertainty and incorrect predictions for two other scenes."></div>
+  </figure>
+  <figure>
+    <h3>Contrasting uncertainty components</h3>
+    <p>The left examples have low context uncertainty and high multiplicity uncertainty; the right examples show the opposite pattern.</p>
+    <div class="qualitative-scroll" tabindex="0" role="region" aria-label="Contrasting uncertainty examples; scroll horizontally to see all images"><img src="assets/examples-components.png" loading="lazy" alt="Four examples contrasting low context and high multiplicity uncertainty with high context and low multiplicity uncertainty."></div>
+  </figure>
+</section>
+<section class="wrap section citation" id="citation"><h2>Citation</h2><pre><code>@inproceedings{chun2026comet,
+  title = {{CoMet}: Context and Multiplicity Decomposition for Multimodal Uncertainty Estimation},
+  author = {Chun, Sanghyuk and Yang, William and Dharmasiri, Amaya and Russakovsky, Olga},
+  booktitle = {Neural Information Processing Systems (NeurIPS)},
+  year = {2026}
+}</code></pre></section>
+</main>
+</body></html>
