@@ -1,0 +1,11 @@
+imports:
+  - common/train_adapt_eval.yaml
+  - ../models/qwen3vl4b.yaml
+  - ../benchmarks/qwen3vl4b.yaml
+
+paths:
+  output_root: outputs/comet_train/qwen3vl4b
+  train_cache_dir: outputs/cache_qwen3vl4b_full_prompt
+
+train:
+  batch_size: 32

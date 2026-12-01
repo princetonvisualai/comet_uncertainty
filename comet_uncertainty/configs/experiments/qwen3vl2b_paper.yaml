@@ -1,0 +1,18 @@
+imports:
+  - qwen3vl2b_train_adapt_eval.yaml
+  - common/paper_data.yaml
+
+config:
+  cache_root: ${base_root}/qwen3vl2b/benchmark_cache
+
+paths:
+  train_cache_dir: ${base_root}/qwen3vl2b
+  output_root: outputs/comet_train/qwen3vl2b/paper
+
+workflow:
+  stages: [train, adapt_sweep, eval_suite]
+
+train:
+  batch_size: 32
+  task_uncertainty_weight: 0.25
+  benchmark_eval: ""

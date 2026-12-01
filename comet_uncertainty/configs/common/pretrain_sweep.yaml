@@ -1,0 +1,7 @@
+pretrain_sweep:
+  keep_all_checkpoints: false
+  learning_rates: [5.0e-5, 1.0e-5]
+  batch_sizes: [32, 64]
+  task_uncertainty_weights: [0.25, 0.5, 1.0]
+  selection_metric: auc_unc_incorrect
+  selection_mode: max

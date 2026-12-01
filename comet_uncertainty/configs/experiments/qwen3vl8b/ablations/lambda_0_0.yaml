@@ -1,0 +1,8 @@
+imports:
+  - ../train_adapt_eval.yaml
+
+paths:
+  output_root: outputs/comet_train/qwen3vl8b/ablations/lambda_0_0
+
+train:
+  task_uncertainty_weight: 0.0

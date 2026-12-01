@@ -1,0 +1,38 @@
+benchmark_cache:
+  target: ""
+  images_root: null
+
+paths:
+  adapted_dir: checkpoints
+  eval_dir: eval
+
+adapt:
+  train_benchmark: mmmu_val
+  validation_benchmark: mmmu_dev
+  extra_train_benchmarks: [vqav2_adapt_10k]
+  head_ckpt: ""
+  val_fraction: 0.1
+  weight_decay: 0.0
+  tune_scope: heads_only
+  rank_loss_weight: 1.0
+  rank_temperature: 1.0
+  feature_mode: full
+  max_samples: 0
+  val_max_samples: 0
+  extra_max_samples: 0
+  seed: 0
+
+adapt_sweep:
+  epochs: 50
+  batch_sizes: [128, 256, 512]
+  learning_rates: [1.0e-3, 5.0e-4, 1.0e-4, 5.0e-5]
+  selection_metric: best_val_auc_unc_incorrect
+  selection_mode: max
+  keep_all_checkpoints: false
+
+eval_suite:
+  suite: main
+  feature_mode: full
+  batch_size: 256
+  max_samples: 0
+  save_predictions: true

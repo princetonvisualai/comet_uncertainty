@@ -1,0 +1,48 @@
+imports:
+  - adapt_eval.yaml
+  - ../../datasets/cambrian.yaml
+
+paths:
+  task_prior_dir: outputs/task_prior
+  pretrained_head: ""
+  head_dir: checkpoints
+
+workflow:
+  stages: [train, adapt, eval_suite]
+
+train_cache:
+  num_train_samples: 199000
+  num_val_samples: 1000
+  max_scan_samples: 0
+  max_candidates: 32
+  min_candidates: 2
+  max_proto_positive_per_t: 32
+  cache_save_every: 200
+  resume_cache: true
+  seed: 0
+  log_every: 50
+  num_shards: 1
+  shard_id: 0
+
+train:
+  keep_last_checkpoint: false
+  epochs: 50
+  lr: 1.0e-5
+  wd: 0.0
+  fixed_beta: 0.2
+  fixed_gamma: -0.1
+  task_uncertainty_weight: 0.25
+  multiplicity_uncertainty_weight: 1.0
+  train_target_candidate_sample_size: 16
+  batch_size: 64
+  val_batch_size: 128
+  seed: 0
+  benchmark_eval: mmmu_val
+  benchmark_eval_every: 1
+  benchmark_eval_batch_size: 256
+  benchmark_eval_max_samples: 0
+
+adapt:
+  batch_size: 256
+  epochs: 50
+  lr: 1.0e-4

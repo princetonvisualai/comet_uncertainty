@@ -1,0 +1,12 @@
+imports:
+  - ../common/train_adapt_eval.yaml
+  - ../../models/qwen3vl8b.yaml
+  - ../../benchmarks/qwen3vl8b.yaml
+
+paths:
+  output_root: outputs/comet_train/qwen3vl8b
+  train_cache_dir: outputs/cache_qwen3vl8b_full_prompt
+
+adapt:
+  batch_size: 64
+  epochs: 20

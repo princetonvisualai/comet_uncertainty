@@ -1,0 +1,9 @@
+imports:
+  - ../train_adapt_eval.yaml
+
+paths:
+  output_root: outputs/comet_train/qwen3vl8b/ablations/task_only
+
+train:
+  task_uncertainty_weight: 1.0
+  multiplicity_uncertainty_weight: 0.0

@@ -1,0 +1,11 @@
+imports:
+  - common/adapt_eval.yaml
+  - ../models/qwen3vl2b.yaml
+  - ../benchmarks/qwen3vl2b.yaml
+
+paths:
+  output_root: outputs/comet_train/qwen3vl2b/manual_adapt
+  pretrained_head: outputs/comet_train/qwen3vl2b/checkpoints/pretrained.pt
+
+workflow:
+  stages: [adapt_sweep, eval_suite]

@@ -1,0 +1,24 @@
+dataset:
+  cambrian_jsonl: ${base_root}/shared/Cambrian737k_filtered_flatten_coco_gqa_nobbox.jsonl
+
+benchmarks:
+  mmmu_val:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/mmmu_val.jsonl
+  mmmu_dev:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/mmmu_dev.jsonl
+  vqav2_adapt_10k:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/vqav2_val_10k_adapt.jsonl
+  vqav2:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/vqav2_val_10k.jsonl
+  vizwiz:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/vizwiz_val.jsonl
+  okvqa:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/okvqa_val.jsonl
+  hallusionbench:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/hallusionbench.jsonl
+  mmmu:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/mmmu_test.jsonl
+  mmmu_pro:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/mmmu_pro_test.jsonl
+  mmstar:
+    input_jsonl: ${base_root}/shared/benchmark_jsonl/mmstar.jsonl

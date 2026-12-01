@@ -1,0 +1,25 @@
+imports:
+  - ../storage.yaml
+
+dataset:
+  cambrian_jsonl: ${base_root}/Cambrian-SC/Cambrian737k_filtered_flatten_coco_gqa_nobbox.jsonl
+  image_root: ${base_root}/Cambrian-10M
+  pick_pair: last
+
+task_prior:
+  max_records: 0
+  max_pos_y_per_t: 0
+  progress: true
+  resume_existing: true
+  collect_log_every: 100000
+  cluster_max_tasks: 0
+  sim_local_files_only: true
+  sim_model_name: openai/clip-vit-large-patch14-336
+  sim_threshold: 0.90
+  sim_batch_size: 512
+  sim_device: cuda
+  sim_dtype: bf16
+  cluster_log_every: 5000
+  prototype_bank_jsonl: ""
+  bank_seed_positive_y: 0
+  bank_min_positive_ys: 3

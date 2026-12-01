@@ -1,0 +1,48 @@
+imports:
+  - ../common/stage_defaults.yaml
+
+train_cache:
+  output_dir: outputs/cache_qwen3vl4b_full_prompt
+  cache_path: outputs/cache_qwen3vl4b_full_prompt/train_cache.pt
+  model_name: Qwen/Qwen3-VL-4B-Instruct
+
+benchmark_cache:
+  feature_cache_path: ${cache_root}/mmmu_qwen3_4b_cache.pt
+  model_name: Qwen/Qwen3-VL-4B-Instruct
+
+train:
+  dump_dir: outputs/comet_train/qwen3vl4b/checkpoints
+  benchmark_eval_feature_cache_path: ${cache_root}/mmmu_qwen3_4b_cache.pt
+
+pretrain_sweep:
+  output_dir: outputs/comet_train/qwen3vl4b/pretrain_sweep
+  results_jsonl: outputs/comet_train/qwen3vl4b/pretrain_sweep/sweep_results.jsonl
+  best_metrics_json: outputs/comet_train/qwen3vl4b/pretrain_sweep/best_metrics.json
+
+adapt:
+  feature_cache_path: ${cache_root}/mmmu_qwen3_4b_cache.pt
+  output_ckpt: outputs/comet_train/qwen3vl4b/checkpoints/adapted.pt
+  dump_dir: outputs/comet_train/qwen3vl4b/adapted
+  save_metrics_json: outputs/comet_train/qwen3vl4b/adapted/adapt_metrics.json
+  save_val_jsonl: outputs/comet_train/qwen3vl4b/adapted/adapt_val_predictions.jsonl
+  val_feature_cache_path: ${cache_root}/mmmu_dev_qwen3_4b_cache_ours.pt
+  extra_feature_cache_path: ${cache_root}/vqav2_qwen3_4b_10k_adapt_ours_cache.pt
+
+adapt_sweep:
+  output_dir: outputs/comet_train/qwen3vl4b/adapt_sweep
+  final_output_ckpt: outputs/comet_train/qwen3vl4b/checkpoints/adapted.pt
+  final_metrics_json: outputs/comet_train/qwen3vl4b/adapted/adapt_sweep_best.json
+  results_jsonl: outputs/comet_train/qwen3vl4b/adapt_sweep/sweep_results.jsonl
+
+eval:
+  head_ckpt: outputs/comet_train/qwen3vl4b/checkpoints/adapted.pt
+  save_jsonl: outputs/comet_train/qwen3vl4b/adapted/mmmu_predictions.jsonl
+  save_metrics_json: outputs/comet_train/qwen3vl4b/adapted/mmmu_metrics.json
+  feature_cache_path: ${cache_root}/mmmu_qwen3_4b_cache.pt
+
+eval_suite:
+  head_ckpt: outputs/comet_train/qwen3vl4b/checkpoints/adapted.pt
+  output_dir: outputs/comet_train/qwen3vl4b/adapted/eval
+  summary_metrics_json: outputs/comet_train/qwen3vl4b/adapted/eval/summary_metrics.json
+  benchmark_catalog: ../benchmarks/qwen3vl4b.yaml
+  benchmarks: [vqav2, vizwiz, okvqa, hallusionbench, mmmu, mmmu_pro, mmstar]

@@ -1,0 +1,54 @@
+imports:
+  - ../storage.yaml
+
+benchmarks:
+  mmmu_val:
+    benchmark: mmmu
+    input_jsonl: benchmark_jsonl/mmmu_val.jsonl
+
+  mmmu_dev:
+    benchmark: mmmu
+    input_jsonl: benchmark_jsonl/mmmu_dev.jsonl
+
+  vqav2_adapt_10k:
+    benchmark: vqav2
+    input_jsonl: benchmark_jsonl/vqav2_val_10k_adapt.jsonl
+
+  vqav2:
+    benchmark: vqav2
+    input_jsonl: benchmark_jsonl/vqav2_val_10k.jsonl
+
+  vizwiz:
+    benchmark: vizwiz
+    input_jsonl: benchmark_jsonl/vizwiz_val.jsonl
+
+  okvqa:
+    benchmark: okvqa
+    input_jsonl: benchmark_jsonl/okvqa_val.jsonl
+
+  hallusionbench:
+    benchmark: hallusionbench
+    input_jsonl: benchmark_jsonl/hallusionbench.jsonl
+
+  mmmu:
+    benchmark: mmmu
+    input_jsonl: benchmark_jsonl/mmmu_test.jsonl
+
+  mmmu_pro:
+    benchmark: mmmu
+    input_jsonl: benchmark_jsonl/mmmu_pro_test.jsonl
+
+  mmstar:
+    benchmark: mmstar
+    input_jsonl: benchmark_jsonl/mmstar.jsonl
+
+benchmark_suites:
+  main:
+    - vqav2
+    - vizwiz
+    - okvqa
+    - hallusionbench
+    - mmmu_val
+    - mmmu
+    - mmmu_pro
+    - mmstar

@@ -1,0 +1,12 @@
+imports:
+  - common/train_adapt_eval.yaml
+  - ../models/internvl3_5_1b.yaml
+  - ../benchmarks/internvl3_5_1b.yaml
+
+paths:
+  output_root: outputs/comet_train/internvl3_5_1b
+  train_cache_dir: outputs/cache_internvl3_5_1b_full_prompt
+
+train:
+  batch_size: 32
+  val_batch_size: 64

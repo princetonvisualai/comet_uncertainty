@@ -1,0 +1,130 @@
+imports:
+  - ../storage.yaml
+  - pretrain_sweep.yaml
+
+task_prior:
+  output_dir: outputs/task_prior
+  jsonl_path: ${base_root}/Cambrian-SC/Cambrian737k_filtered_flatten_coco_gqa_nobbox.jsonl
+  seed: 0
+  pick_pair: last
+  max_records: 0
+  max_pos_y_per_t: 0
+  progress: true
+  resume_existing: true
+  collect_log_every: 100000
+  cluster_max_tasks: 0
+  sim_model_name: openai/clip-vit-large-patch14-336
+  sim_threshold: 0.90
+  sim_batch_size: 512
+  sim_device: cuda
+  sim_dtype: bf16
+  cluster_log_every: 5000
+  prototype_bank_jsonl: ""
+  bank_seed_positive_y: 0
+  bank_min_positive_ys: 3
+
+train_cache:
+  jsonl_path: ${base_root}/Cambrian-SC/Cambrian737k_filtered_flatten_coco_gqa_nobbox.jsonl
+  image_root: ${base_root}/Cambrian-10M
+  pick_pair: last
+  model_family: qwen_vl
+  dtype: bf16
+  device: cuda
+  num_train_samples: 199000
+  num_val_samples: 1000
+  max_scan_samples: 0
+  max_candidates: 32
+  min_candidates: 2
+  max_proto_positive_per_t: 32
+  cache_save_every: 200
+  resume_cache: true
+  seed: 0
+  log_every: 50
+  num_shards: 1
+  shard_id: 0
+
+benchmark_cache:
+  benchmark: mmmu
+  input_jsonl: benchmark_jsonl/mmmu_val.jsonl
+  images_root: ""
+  dataset_root: ""
+  model_family: qwen_vl
+  dtype: bf16
+  device: cuda
+  max_samples: 0
+  max_length: 256
+  max_new_tokens: 32
+  use_chat_template: true
+  no_truncation: true
+  resume_cache: true
+  save_every: 100
+  log_every: 100
+
+train:
+  keep_last_checkpoint: false
+  epochs: 50
+  lr: 1e-5
+  wd: 0.0
+  fixed_beta: 0.2
+  fixed_gamma: -0.1
+  task_uncertainty_weight: 0.25
+  multiplicity_uncertainty_weight: 1.0
+  train_target_candidate_sample_size: 16
+  head_hidden: 768
+  head_depth: 3
+  head_dropout: 0.1
+  head_layernorm: true
+  head_train_batch_size: 32
+  head_val_batch_size: 128
+  seed: 0
+  device: cuda
+  benchmark_eval: mmmu
+  benchmark_eval_jsonl: benchmark_jsonl/mmmu_val.jsonl
+  benchmark_eval_every: 1
+  benchmark_eval_batch_size: 256
+  benchmark_eval_max_samples: 0
+
+adapt:
+  head_ckpt: ""
+  benchmark: mmmu
+  input_jsonl: benchmark_jsonl/mmmu_val.jsonl
+  device: cuda
+  seed: 0
+  val_fraction: 0.1
+  batch_size: 256
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 0.0
+  tune_scope: heads_only
+  rank_loss_weight: 1.0
+  rank_temperature: 1.0
+  feature_mode: full
+  max_samples: 0
+  val_input_jsonl: benchmark_jsonl/mmmu_dev.jsonl
+  val_max_samples: 0
+  extra_benchmark: vqav2
+  extra_input_jsonl: benchmark_jsonl/vqav2_val_10k_adapt.jsonl
+  extra_max_samples: 0
+
+adapt_sweep:
+  epochs: 50
+  batch_sizes: [128, 256, 512]
+  learning_rates: [1.0e-3, 5.0e-4, 1.0e-4, 5.0e-5]
+  selection_metric: best_val_auc_unc_incorrect
+  selection_mode: max
+  keep_all_checkpoints: false
+
+eval:
+  benchmark: mmmu
+  input_jsonl: benchmark_jsonl/mmmu_val.jsonl
+  device: cuda
+  feature_mode: full
+  batch_size: 256
+  max_samples: 0
+
+eval_suite:
+  device: cuda
+  feature_mode: full
+  batch_size: 256
+  max_samples: 0
+  save_predictions: true

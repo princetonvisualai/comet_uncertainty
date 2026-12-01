@@ -1,0 +1,12 @@
+model:
+  name: OpenGVLab/InternVL3_5-1B-HF
+  family: internvl
+  dtype: bf16
+  device: cuda
+  local_files_only: true
+
+head:
+  hidden: 768
+  depth: 3
+  dropout: 0.1
+  layernorm: true

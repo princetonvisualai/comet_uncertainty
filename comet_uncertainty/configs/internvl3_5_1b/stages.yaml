@@ -1,0 +1,52 @@
+imports:
+  - ../common/stage_defaults.yaml
+
+train_cache:
+  output_dir: outputs/cache_internvl3_5_1b_full_prompt
+  cache_path: outputs/cache_internvl3_5_1b_full_prompt/train_cache.pt
+  model_name: OpenGVLab/InternVL3_5-1B-HF
+  model_family: internvl
+
+benchmark_cache:
+  feature_cache_path: ${cache_root}/mmmu_internvl3_5_1b_cache.pt
+  model_name: OpenGVLab/InternVL3_5-1B-HF
+  model_family: internvl
+
+train:
+  dump_dir: outputs/comet_train/internvl3_5_1b/checkpoints
+  lr: 1.0e-5
+  head_val_batch_size: 64
+  benchmark_eval_feature_cache_path: ${cache_root}/mmmu_internvl3_5_1b_cache.pt
+
+pretrain_sweep:
+  output_dir: outputs/comet_train/internvl3_5_1b/pretrain_sweep
+  results_jsonl: outputs/comet_train/internvl3_5_1b/pretrain_sweep/sweep_results.jsonl
+  best_metrics_json: outputs/comet_train/internvl3_5_1b/pretrain_sweep/best_metrics.json
+
+adapt:
+  feature_cache_path: ${cache_root}/mmmu_internvl3_5_1b_cache.pt
+  output_ckpt: outputs/comet_train/internvl3_5_1b/checkpoints/adapted.pt
+  dump_dir: outputs/comet_train/internvl3_5_1b/adapted
+  save_metrics_json: outputs/comet_train/internvl3_5_1b/adapted/adapt_metrics.json
+  save_val_jsonl: outputs/comet_train/internvl3_5_1b/adapted/adapt_val_predictions.jsonl
+  val_feature_cache_path: ${cache_root}/mmmu_dev_internvl3_5_1b_cache_ours.pt
+  extra_feature_cache_path: ${cache_root}/vqav2_internvl3_5_1b_10k_adapt_ours_cache.pt
+
+adapt_sweep:
+  output_dir: outputs/comet_train/internvl3_5_1b/adapt_sweep
+  final_output_ckpt: outputs/comet_train/internvl3_5_1b/checkpoints/adapted.pt
+  final_metrics_json: outputs/comet_train/internvl3_5_1b/adapted/adapt_sweep_best.json
+  results_jsonl: outputs/comet_train/internvl3_5_1b/adapt_sweep/sweep_results.jsonl
+
+eval:
+  head_ckpt: outputs/comet_train/internvl3_5_1b/checkpoints/adapted.pt
+  save_jsonl: outputs/comet_train/internvl3_5_1b/adapted/mmmu_predictions.jsonl
+  save_metrics_json: outputs/comet_train/internvl3_5_1b/adapted/mmmu_metrics.json
+  feature_cache_path: ${cache_root}/mmmu_internvl3_5_1b_cache.pt
+
+eval_suite:
+  head_ckpt: outputs/comet_train/internvl3_5_1b/checkpoints/adapted.pt
+  output_dir: outputs/comet_train/internvl3_5_1b/adapted/eval
+  summary_metrics_json: outputs/comet_train/internvl3_5_1b/adapted/eval/summary_metrics.json
+  benchmark_catalog: ../benchmarks/internvl3_5_1b.yaml
+  benchmarks: [vqav2, vizwiz, okvqa, hallusionbench, mmmu, mmmu_pro, mmstar]

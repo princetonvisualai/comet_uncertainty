@@ -1,0 +1,24 @@
+imports:
+  - common.yaml
+
+benchmarks:
+  mmmu_val:
+    feature_cache_path: ${cache_root}/mmmu_internvl3_5_1b_cache.pt
+  mmmu_dev:
+    feature_cache_path: ${cache_root}/mmmu_dev_internvl3_5_1b_cache_ours.pt
+  vqav2_adapt_10k:
+    feature_cache_path: ${cache_root}/vqav2_internvl3_5_1b_10k_adapt_ours_cache.pt
+  vqav2:
+    feature_cache_path: ${cache_root}/vqav2_internvl3_5_1b_ours_cache.pt
+  vizwiz:
+    feature_cache_path: ${cache_root}/vizwiz_val_internvl3_5_1b_cache_ours.pt
+  okvqa:
+    feature_cache_path: ${cache_root}/okvqa_val_internvl3_5_1b_cache_ours.pt
+  hallusionbench:
+    feature_cache_path: ${cache_root}/hallusionbench_val_internvl3_5_1b_cache_ours.pt
+  mmmu:
+    feature_cache_path: ${cache_root}/mmmu_test_internvl3_5_1b_cache_ours.pt
+  mmmu_pro:
+    feature_cache_path: ${cache_root}/mmmu_pro_internvl3_5_1b_cache_ours.pt
+  mmstar:
+    feature_cache_path: ${cache_root}/mmstar_internvl3_5_1b_ours_cache.pt
