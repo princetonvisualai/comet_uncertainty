@@ -2,9 +2,9 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.32012-b31b1b.svg)](https://arxiv.org/abs/2606.32012)
 [![github](https://img.shields.io/badge/Github-Code-black.svg)](https://github.com/princetonvisualai/comet_uncertainty)
-[![model_hub](https://img.shields.io/badge/HuggingFace-Hub-blue.svg)](https://huggingface.co/collections/SanghyukChun/comet)
+[![model_hub](https://img.shields.io/badge/HuggingFace-Hub-blue.svg)](https://huggingface.co/collections/SanghyukChun/comet) [![project page](https://img.shields.io/badge/Project-Website-success.svg)](https://princetonvisualai.github.io/comet_uncertainty/)
 
-Official Python implementation of CoMet (NeurIPS 2026) | [Paper](https://arxiv.org/abs/2606.32012) | [Huggingface models](https://huggingface.co/SanghyukChun/CoMet) | [Huggingface datasets](https://huggingface.co/datasets/SanghyukChun/CoMet-caches)
+Official Python implementation of CoMet (NeurIPS 2026) | [Paper](https://arxiv.org/abs/2606.32012) | [Huggingface models](https://huggingface.co/SanghyukChun/CoMet) | [Huggingface datasets](https://huggingface.co/datasets/SanghyukChun/CoMet-caches) | [Project Page](https://princetonvisualai.github.io/comet_uncertainty/)
 
 [Sanghyuk Chun](https://sanghyukchun.github.io/home/), [William Yang](https://yang-william.github.io/), [Amaya Dharmasiri](https://theamaya.github.io/amayadharmasiri/), [Olga Russakovsky](https://www.cs.princeton.edu/~olgarus/)
 
